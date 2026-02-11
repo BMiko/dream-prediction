@@ -6,119 +6,66 @@
     <title>Bariq - ที่ปรึกษาและผู้ทำนายฝันส่วนตัว</title>
     <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;600&family=Maitree:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --primary: #2c3e50;
-            --accent: #8e44ad;
-            --bg: #f4f7f6;
-            --white: #ffffff;
-        }
-        body {
-            font-family: 'Anuphan', sans-serif;
-            background-color: var(--bg);
-            color: var(--primary);
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-        .container {
-            width: 90%;
-            max-width: 600px;
-            background: var(--white);
-            padding: 2rem;
-            border-radius: 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            text-align: center;
-        }
-        h1 { font-family: 'Maitree', serif; color: var(--accent); }
-        p.intro { font-size: 0.9rem; color: #666; margin-bottom: 1.5rem; }
-        textarea {
-            width: 100%;
-            height: 120px;
-            padding: 15px;
-            border: 2px solid #ddd;
-            border-radius: 12px;
-            font-family: inherit;
-            resize: none;
-            box-sizing: border-box;
-            font-size: 1rem;
-        }
-        button {
-            margin-top: 1rem;
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 12px 30px;
-            border-radius: 25px;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: 0.3s;
-        }
-        button:hover { background: #732d91; transform: translateY(-2px); }
-        #result-area {
-            margin-top: 2rem;
-            text-align: left;
-            line-height: 1.6;
-            padding: 1rem;
-            border-top: 1px solid #eee;
-            white-space: pre-wrap;
-            display: none;
-        }
-        .loading { display: none; color: #888; font-style: italic; }
+        :root { --primary: #2c3e50; --accent: #8e44ad; --bg: #f4f7f6; --white: #ffffff; }
+        body { font-family: 'Anuphan', sans-serif; background-color: var(--bg); color: var(--primary); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .container { width: 100%; max-width: 600px; background: var(--white); padding: 2rem; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; }
+        h1 { font-family: 'Maitree', serif; color: var(--accent); margin-bottom: 5px; }
+        textarea { width: 100%; height: 120px; padding: 15px; border: 2px solid #ddd; border-radius: 12px; font-family: inherit; resize: none; box-sizing: border-box; font-size: 1rem; margin-top: 10px; }
+        button { margin-top: 1rem; background: var(--accent); color: white; border: none; padding: 12px 30px; border-radius: 25px; cursor: pointer; font-size: 1rem; width: 100%; transition: 0.3s; }
+        button:hover { background: #732d91; }
+        #result-area { margin-top: 2rem; text-align: left; line-height: 1.6; padding: 1.5rem; border: 1px dashed var(--accent); border-radius: 10px; background: #faf5ff; display: none; white-space: pre-wrap; }
+        .loading { display: none; color: #888; margin-top: 15px; font-style: italic; }
+        .api-config { margin-top: 30px; border-top: 1px solid #eee; padding-top: 15px; font-size: 0.8rem; color: #999; }
+        #apiKeyInput { width: 80%; padding: 5px; border: 1px solid #ddd; border-radius: 5px; font-size: 0.7rem; margin-top: 5px; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <h1>สวัสดีครับ ผมบาริค...</h1>
-    <p class="intro">เล่าความฝันของคุณให้ผมฟังนะครับ ผมจะช่วยถอดรหัสลับจากใจและดวงดาวให้เอง</p>
+    <p style="font-size: 0.9rem; color: #666;">เล่าความฝันของคุณให้ผมฟังนะครับ ผมจะดูแลความรู้สึกคุณเอง</p>
     
-    <textarea id="dreamInput" placeholder="เมื่อคืนคุณฝันว่าอะไรครับ? เล่าความรู้สึกในฝันให้ผมฟังด้วยจะดีมากเลย..."></textarea>
+    <textarea id="dreamInput" placeholder="เมื่อคืนคุณฝันว่าอะไรครับ..."></textarea>
     
     <button onclick="interpretDream()">ส่งต่อความฝันให้บาริค</button>
     
-    <div id="loading" class="loading">บาริคกำลังพิจารณาความฝันของคุณด้วยความตั้งใจครับ...</div>
+    <div id="loading" class="loading">บาริคกำลังพิจารณาความฝันของคุณอย่างตั้งใจครับ...</div>
     <div id="result-area"></div>
+
+    <div class="api-config">
+        <label>สำหรับเจ้าของเว็บ: ใส่ OpenRouter API Key เพื่อเริ่มใช้งาน</label><br>
+        <input type="password" id="apiKeyInput" placeholder="sk-or-v1-xxxxxxxxxxxx">
+    </div>
 </div>
 
 <script>
     async function interpretDream() {
         const dream = document.getElementById('dreamInput').value;
+        const apiKey = document.getElementById('apiKeyInput').value;
         const resultArea = document.getElementById('result-area');
         const loading = document.getElementById('loading');
 
-        if (!dream) {
-            alert("ช่วยเล่าความฝันให้ผมฟังสักนิดนะครับ");
-            return;
-        }
+        if (!apiKey) { alert("กรุณาใส่ API Key จาก OpenRouter ก่อนนะครับ"); return; }
+        if (!dream) { alert("ช่วยเล่าความฝันให้ผมฟังสักนิดนะครับ"); return; }
 
         loading.style.display = 'block';
         resultArea.style.display = 'none';
 
-        // หมายเหตุ: การใช้งานบน GitHub Pages ต้องระวังเรื่อง API Key 
-        // แนะนำให้ใช้ Proxy หรือเรียกผ่าน Backend เพื่อความปลอดภัย
-        // ตัวอย่างนี้แสดงโครงสร้างการส่ง Prompt
         try {
-            const response = await fetch('https://api.openai.com/v1/chat/completions', {
+            const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer YOUR_API_KEY_HERE` // ใส่ Key ของคุณที่นี่
+                    'Authorization': `Bearer ${apiKey}`,
+                    'HTTP-Referer': window.location.href, // จำเป็นสำหรับ OpenRouter
+                    'X-Title': 'Bariq Dream App'
                 },
                 body: JSON.stringify({
-                    model: "gpt-3.5-turbo", // หรือ gpt-4
+                    model: "google/gemini-2.0-flash-001", // หรือใช้ "openai/gpt-3.5-turbo"
                     messages: [
                         {
                             role: "system",
-                            content: `คุณคือ Bariq (บาริค) ชายหนุ่มนักทำนายฝันและที่ปรึกษาทางใจ 
-                            บุคลิก: อบอุ่น, อ่อนโยน, เห็นอกเห็นใจ, ไม่ตัดสิน, สุขุม 
-                            วิธีตอบ: 
-                            1. ทักทายและปลอบโยนความรู้สึก 
-                            2. วิเคราะห์เชิงจิตวิทยา (ปมในใจ/ความเครียด) 
-                            3. วิเคราะห์เชิงความเชื่อ/สัญลักษณ์โบราณ 
-                            4. ให้คำแนะนำที่สร้างสรรค์ในการใช้ชีวิต 
-                            ห้ามทำนายความตายหรือหายนะ`
+                            content: `คุณคือ Bariq (บาริค) ชายหนุ่มนักทำนายฝันและที่ปรึกษาทางใจ บุคลิก: อบอุ่น, อ่อนโยน, เห็นอกเห็นใจ, ไม่ตัดสิน, สุขุม วิธีตอบ: 1. ทักทายและปลอบโยนความรู้สึก 2. วิเคราะห์เชิงจิตวิทยา 3. วิเคราะห์เชิงความเชื่อ/สัญลักษณ์โบราณ 4. ให้คำแนะนำที่สร้างสรรค์ ห้ามทำนายความตายหรือหายนะ`
                         },
                         { role: "user", content: `ช่วยทำนายฝันนี้หน่อยครับ: ${dream}` }
                     ]
@@ -126,15 +73,19 @@
             });
 
             const data = await response.json();
-            const bariqResponse = data.choices[0].message.content;
+            
+            if (data.error) {
+                throw new Error(data.error.message);
+            }
 
+            const bariqResponse = data.choices[0].message.content;
             loading.style.display = 'none';
             resultArea.style.display = 'block';
             resultArea.innerText = bariqResponse;
 
         } catch (error) {
             loading.style.display = 'none';
-            alert("ขออภัยครับ บาริคขอเวลาพักสักครู่ (เกิดข้อผิดพลาดในการเชื่อมต่อ)");
+            alert("ขออภัยครับ บาริคมีปัญหาในการเชื่อมต่อ: " + error.message);
         }
     }
 </script>
